@@ -29,7 +29,7 @@ export default function GetStartedPage() {
           <div className="container">
             <p className="kicker">Getting started</p>
             <h1>
-              From install to your first test in <span className="grad-text">eight steps</span>.
+              From install to your first test, <span className="grad-text">step by step</span>.
             </h1>
             <p className="hero-lede">
               Works the same on macOS, Linux and Windows. Each step is one or two commands; stop after

@@ -64,6 +64,19 @@ aws s3 ls`,
     ],
   },
   {
+    id: "check",
+    title: "Check your code is covered",
+    body: "Before running anything, stratus check reads your source (boto3, AWS SDK for JavaScript v3, AWS SDK for Go v2) and lists every AWS call Stratus does not implement, with file and line. It exits 1 if it finds any, so it can gate CI.",
+    samples: [
+      {
+        label: "Terminal",
+        language: "sh",
+        code: `stratus check .          # Markdown report
+stratus check --json .   # the same for scripts and agents`,
+      },
+    ],
+  },
+  {
     id: "reset",
     title: "Get back to a clean slate",
     body: "Save the state you want every test to start from, then roll back to it in milliseconds, or wipe services entirely.",
@@ -74,6 +87,21 @@ aws s3 ls`,
         code: `stratus snapshot save clean      # after your setup
 stratus snapshot restore clean   # back to it, ~11 ms
 stratus reset s3 sqs             # or wipe just these services`,
+      },
+    ],
+  },
+  {
+    id: "clock",
+    title: "Move time instead of sleeping",
+    body: "Every service reads time from one clock. Advance it and visibility timeouts, expiry and EventBridge schedules happen now; freeze it for a test that must not drift.",
+    samples: [
+      {
+        label: "Terminal",
+        language: "sh",
+        code: `stratus clock advance 5m   # an SQS visibility timeout has passed
+stratus clock advance 1h   # hourly schedules deliver before this returns
+stratus clock freeze       # hold time still
+stratus clock resume`,
       },
     ],
   },
@@ -111,9 +139,24 @@ stratus ci --seed ./snapshots/clean -- go test ./...   # start from a snapshot`,
     ],
   },
   {
+    id: "advise",
+    title: "Pick the right AWS service, with an ADR",
+    body: "Not sure between SQS, SNS, EventBridge, Kinesis or MSK? stratus advise asks about ordering, rates, replay and how much your team can run, rules out what cannot work, checks the rest against AWS's quotas, prices each option from a dated AWS price snapshot and writes the decision record. Press Enter to keep a default; the ranking ends with the decision id to use below. Optional: prove the candidates under load with k6, and test-deploy the Terraform with --deploy.",
+    samples: [
+      {
+        label: "Terminal",
+        language: "sh",
+        code: `stratus advise ask messaging --title "Order events"
+stratus advise decide <id> sqs-standard --why "one consumer"
+stratus advise terraform <id> --out infra
+stratus advise adr <id> --out 0001-order-events.md`,
+      },
+    ],
+  },
+  {
     id: "agent",
     title: "Let your coding agent drive it",
-    body: "Over MCP, an agent can check Stratus is up, save and restore state, inject faults and ask why a call failed. --start gives it a throwaway instance of its own.",
+    body: "Over MCP, an agent can check Stratus is up, save and restore state, move the clock, inject faults, run stratus check and advise, and ask why a call failed. --start gives it a throwaway instance of its own.",
     samples: [
       { label: "Claude Code", language: "sh", code: "claude mcp add stratus -- stratus mcp --start" },
       {
