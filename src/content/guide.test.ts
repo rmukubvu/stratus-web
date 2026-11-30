@@ -10,9 +10,9 @@ test("gives every guide step a unique anchor and at least one sample", () => {
   }
 });
 
-test("starts with installing and covers CI and agents", () => {
+test("starts with installing and covers checking, the clock, CI, decisions and agents", () => {
   assert.equal(guideSteps[0].id, "install");
-  for (const id of ["start", "connect", "test", "ci", "agent"]) {
+  for (const id of ["start", "connect", "check", "clock", "test", "ci", "advise", "agent"]) {
     assert.ok(guideSteps.some((s) => s.id === id), `missing ${id}`);
   }
 });
